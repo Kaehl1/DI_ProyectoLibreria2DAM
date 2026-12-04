@@ -36,6 +36,7 @@ public class VistaPrincipal {
     private final BorderPane raiz;
 
     private MenuItem miNuevoLibro;
+    private MenuItem miEstadisticas;
     private MenuItem miSalir;
     private MenuItem miPrestar;
     private MenuItem miDevolver;
@@ -85,10 +86,12 @@ public class VistaPrincipal {
         miNuevoLibro = new MenuItem("Nuevo libro…");
         miNuevoLibro.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
 
+        miEstadisticas = new MenuItem("Estadísticas…");
+
         miSalir = new MenuItem("Salir");
         miSalir.setAccelerator(new KeyCodeCombination(KeyCode.Q, KeyCombination.SHORTCUT_DOWN));
 
-        menuArchivo.getItems().addAll(miNuevoLibro, new SeparatorMenuItem(), miSalir);
+        menuArchivo.getItems().addAll(miNuevoLibro, miEstadisticas, new SeparatorMenuItem(), miSalir);
 
         Menu menuLibro = new Menu("Libro");
         miPrestar = new MenuItem("Prestar");
@@ -169,7 +172,6 @@ public class VistaPrincipal {
 
         ContextMenu menuContextual = new ContextMenu();
         miEliminar = new MenuItem("Eliminar");
-        miEliminar.setDisable(true);
         menuContextual.getItems().add(miEliminar);
         listaLibros.setContextMenu(menuContextual);
 
@@ -369,6 +371,15 @@ public class VistaPrincipal {
      */
     public MenuItem getMiNuevoLibro() {
         return miNuevoLibro;
+    }
+
+    /**
+     * Devuelve la opción de menú para consultar las estadísticas del catálogo.
+     *
+     * @return MenuItem de Estadísticas
+     */
+    public MenuItem getMiEstadisticas() {
+        return miEstadisticas;
     }
 
     /**

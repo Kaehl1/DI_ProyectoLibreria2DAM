@@ -5,6 +5,7 @@ import com.aula.biblioteca.modelo.Libro;
 import com.aula.biblioteca.vista.VistaNuevoLibro;
 import com.aula.biblioteca.vista.VistaPrincipal;
 import java.util.Optional;
+import java.util.Set;
 import javafx.collections.transformation.FilteredList;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
@@ -54,13 +55,18 @@ public class ControladorPrincipal {
     }
 
     /**
-     * Registra los manejadores de eventos para la selección de la lista, los menús y el cierre de ventana.
+     * Registra los manejadores de eventos, enlaces de propiedades y el cierre de ventana.
      */
     private void registrarEventosAcciones() {
         vista.getListaLibros().getSelectionModel().selectedItemProperty()
                 .addListener((obs, anterior, seleccionado) -> actualizarSeleccion(seleccionado));
 
+        vista.getMiEliminar().disableProperty().bind(
+                vista.getListaLibros().getSelectionModel().selectedItemProperty().isNull()
+        );
+
         vista.getMiNuevoLibro().setOnAction(e -> abrirNuevoLibro());
+        vista.getMiEstadisticas().setOnAction(e -> mostrarEstadisticas());
         vista.getMiSalir().setOnAction(e -> confirmarSalida());
         stage.setOnCloseRequest(this::manejarCierreVentana);
 
@@ -127,7 +133,7 @@ public class ControladorPrincipal {
     }
 
     /**
-     * Habilita o deshabilita las opciones de prestar, devolver y eliminar según el libro seleccionado.
+     * Habilita o deshabilita las opciones de prestar y devolver según el libro seleccionado.
      *
      * @param libro libro seleccionado cuya disponibilidad determina las acciones permitidas
      */
@@ -135,11 +141,9 @@ public class ControladorPrincipal {
         if (libro == null) {
             vista.getMiPrestar().setDisable(true);
             vista.getMiDevolver().setDisable(true);
-            vista.getMiEliminar().setDisable(true);
         } else {
             vista.getMiPrestar().setDisable(!libro.isDisponible());
             vista.getMiDevolver().setDisable(libro.isDisponible());
-            vista.getMiEliminar().setDisable(false);
         }
     }
 
@@ -161,6 +165,40 @@ public class ControladorPrincipal {
             vista.getListaLibros().scrollTo(nuevoLibro);
             vista.mostrarMensaje("Libro añadido: «" + nuevoLibro.getTitulo() + "».");
         }
+    }
+
+    /**
+     * Calcula y muestra en un diálogo informativo el resumen estadístico del catálogo.
+     */
+    private void mostrarEstadisticas() {
+        int total = modelo.getLibros().size();
+        long disponibles = modelo.getLibros().stream().filter(Libro::isDisponible).count();
+        long prestados = total - disponibles;
+
+        StringBuilder resumen = new StringBuilder();
+        resumen.append("Total de libros: ").append(total).append("\n");
+        resumen.append("Disponibles: ").append(disponibles).append("\n");
+        resumen.append("Prestados: ").append(prestados).append("\n\n");
+        resumen.append("Libros por género:\n");
+
+        Set<String> generos = modelo.generos();
+        if (generos.isEmpty()) {
+            resumen.append("— No hay libros en el catálogo.");
+        } else {
+            for (String genero : generos) {
+                long cantidad = modelo.getLibros().stream()
+                        .filter(l -> l.getGenero().equalsIgnoreCase(genero))
+                        .count();
+                resumen.append("• ").append(genero).append(": ").append(cantidad).append("\n");
+            }
+        }
+
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.initOwner(stage);
+        alerta.setTitle("Estadísticas del catálogo");
+        alerta.setHeaderText("Resumen de la biblioteca");
+        alerta.setContentText(resumen.toString().trim());
+        alerta.showAndWait();
     }
 
     /**
